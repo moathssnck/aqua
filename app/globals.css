@@ -1,8 +1,11 @@
+@import url("https://fonts.googleapis.com/css2?family=Almarai:wght@300;400;700;800&display=swap");
 @import "tailwindcss";
 @import "tw-animate-css";
 
 @custom-variant dark (&:is(.dark *));
-
+* {
+  font-family: "Almarai", sans-serif;
+}
 :root {
   --card: oklch(1 0 0);
   --card-foreground: oklch(0.145 0 0);
@@ -218,8 +221,6 @@ select {
   background-size: 200% 200%;
   animation: gradient 3s ease infinite;
 }
-
-
 
 @layer base {
   * {
