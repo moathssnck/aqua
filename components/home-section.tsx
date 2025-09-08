@@ -1,14 +1,6 @@
 "use client";
 
-import {
-  useState,
-  useMemo,
-  JSXElementConstructor,
-  Key,
-  PromiseLikeOfReactNode,
-  ReactElement,
-  ReactNode,
-} from "react";
+import { useState, useMemo } from "react";
 import { motion } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -45,12 +37,27 @@ import {
 } from "lucide-react";
 
 // Mock data
-const PRODUCTS = [
+const PRODUCTS: Product[] = [
   { id: 1, name: "مياه أكوا 500مل", price: "0.5", image: "/1.png" },
   { id: 2, name: "مياه أكوا 1.5لتر", price: "1.2", image: "/1.png" },
   { id: 3, name: "مياه أكوا 5لتر", price: "3.5", image: "/2.png" },
   { id: 4, name: "مياه أكوا 19لتر", price: "8.0", image: "/2.png" },
 ];
+
+interface CartItem {
+  id: string | number;
+  name: string;
+  price: string;
+  image?: string;
+  qty: number;
+}
+
+interface Product {
+  id: string | number;
+  name: string;
+  price: string;
+  image?: string;
+}
 
 function useCart() {
   const [items, setItems] = useState(() => {
@@ -61,14 +68,14 @@ function useCart() {
     return [];
   });
 
-  const saveCart = (newItems: any[]) => {
+  const saveCart = (newItems: CartItem[]) => {
     setItems(newItems);
     if (typeof window !== "undefined") {
       localStorage.setItem("aqua_cart", JSON.stringify(newItems));
     }
   };
 
-  const add = (product: { id: any }) => {
+  const add = (product: Product) => {
     const newItems = [...items];
     const existing = newItems.find((item) => item.id === product.id);
     if (existing) {
@@ -79,12 +86,12 @@ function useCart() {
     saveCart(newItems);
   };
 
-  const remove = (id) => {
+  const remove = (id: string | number) => {
     const newItems = items.filter((item) => item.id !== id);
     saveCart(newItems);
   };
 
-  const changeQty = (id: any, qty: number) => {
+  const changeQty = (id: string | number, qty: number) => {
     if (qty <= 0) return remove(id);
     const newItems = items.map((item) =>
       item.id === id ? { ...item, qty } : item
@@ -94,13 +101,13 @@ function useCart() {
 
   const total = items
     .reduce(
-      (sum: number, item: { price: string; qty: number }) =>
+      (sum: number, item: CartItem) =>
         sum + Number.parseFloat(item.price) * item.qty,
       0
     )
     .toFixed(1);
   const itemCount = items.reduce(
-    (sum: any, item: { qty: any }) => sum + item.qty,
+    (sum: number, item: CartItem) => sum + item.qty,
     0
   );
 
@@ -557,7 +564,7 @@ export function HomeSection({ onShop }: any) {
                   </div>
                 </div>
                 <CardContent className="p-4 text-center">
-                  <h3 className="font-bold text-gray-900 mb-2">
+                  <h3 className="font-bold text-gray-900 mb-2 text-sm group-hover:text-blue-700 transition-colors">
                     {product.name}
                   </h3>
                   <div className="flex items-center justify-center gap-1 mb-3">
@@ -747,12 +754,7 @@ export function ProductsPage({ onBack, onCheckout }: any) {
   const { add } = useCart();
   const [loadingProducts, setLoadingProducts] = useState({});
 
-  const handleAddToCart = async (product: {
-    id: any;
-    name?: string;
-    price?: string;
-    image?: string;
-  }) => {
+  const handleAddToCart = async (product: Product) => {
     setLoadingProducts((prev) => ({ ...prev, [product.id]: true }));
     await new Promise((resolve) => setTimeout(resolve, 500)); // Simulate API call
     add(product);
@@ -973,75 +975,62 @@ export function CheckoutPage({ onBack }: any) {
       ) : (
         <>
           <div className="space-y-4 mb-8">
-            {items.map(
-              (item: {
-                id: Key | null | undefined;
-                qty:
-                  | string
-                  | number
-                  | boolean
-                  | ReactElement<any, string | JSXElementConstructor<any>>
-                  | Iterable<ReactNode>
-                  | PromiseLikeOfReactNode
-                  | null
-                  | undefined;
-              }) => {
-                const product = productsById[item.id];
-                return (
-                  <Card
-                    key={item.id}
-                    className="rounded-2xl shadow-lg border-0 overflow-hidden"
-                  >
-                    <CardContent className="p-4">
-                      <div className="flex items-center gap-4">
-                        <img
-                          src={product.image || "/placeholder.svg"}
-                          alt={product.name}
-                          className="w-16 h-16 rounded-xl object-cover"
-                        />
-                        <div className="flex-1">
-                          <h4 className="font-bold text-gray-900 mb-1">
-                            {product.name}
-                          </h4>
-                          <p className="text-blue-600 font-bold">
-                            {product.price} JOD
-                          </p>
-                        </div>
-                        <div className="flex items-center gap-2">
-                          <Button
-                            size="sm"
-                            variant="outline"
-                            className="w-8 h-8 p-0 rounded-full bg-transparent"
-                            onClick={() => changeQty(item.id, item.qty - 1)}
-                          >
-                            -
-                          </Button>
-                          <span className="w-8 text-center font-medium">
-                            {item.qty}
-                          </span>
-                          <Button
-                            size="sm"
-                            variant="outline"
-                            className="w-8 h-8 p-0 rounded-full bg-transparent"
-                            onClick={() => changeQty(item.id, item.qty + 1)}
-                          >
-                            +
-                          </Button>
-                        </div>
+            {items.map((item: CartItem) => {
+              const product = productsById[item.id];
+              return (
+                <Card
+                  key={item.id}
+                  className="rounded-2xl shadow-lg border-0 overflow-hidden"
+                >
+                  <CardContent className="p-4">
+                    <div className="flex items-center gap-4">
+                      <img
+                        src={product.image || "/placeholder.svg"}
+                        alt={product.name}
+                        className="w-16 h-16 rounded-xl object-cover"
+                      />
+                      <div className="flex-1">
+                        <h4 className="font-bold text-gray-900 mb-1">
+                          {product.name}
+                        </h4>
+                        <p className="text-blue-600 font-bold">
+                          {product.price} JOD
+                        </p>
+                      </div>
+                      <div className="flex items-center gap-2">
                         <Button
-                          variant="destructive"
                           size="sm"
-                          className="rounded-full"
-                          onClick={() => remove(item.id)}
+                          variant="outline"
+                          className="w-8 h-8 p-0 rounded-full bg-transparent"
+                          onClick={() => changeQty(item.id, item.qty - 1)}
                         >
-                          حذف
+                          -
+                        </Button>
+                        <span className="w-8 text-center font-medium">
+                          {item.qty}
+                        </span>
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          className="w-8 h-8 p-0 rounded-full bg-transparent"
+                          onClick={() => changeQty(item.id, item.qty + 1)}
+                        >
+                          +
                         </Button>
                       </div>
-                    </CardContent>
-                  </Card>
-                );
-              }
-            )}
+                      <Button
+                        variant="destructive"
+                        size="sm"
+                        className="rounded-full"
+                        onClick={() => remove(item.id)}
+                      >
+                        حذف
+                      </Button>
+                    </div>
+                  </CardContent>
+                </Card>
+              );
+            })}
           </div>
 
           <Card className="rounded-2xl shadow-lg border-0">
