@@ -87,13 +87,15 @@ function useCart() {
   };
 
   const remove = (id: string | number) => {
-    const newItems = items.filter((item) => item.id !== id);
+    const newItems = items.filter(
+      (item: { id: string | number }) => item.id !== id
+    );
     saveCart(newItems);
   };
 
   const changeQty = (id: string | number, qty: number) => {
     if (qty <= 0) return remove(id);
-    const newItems = items.map((item) =>
+    const newItems = items.map((item: { id: string | number }) =>
       item.id === id ? { ...item, qty } : item
     );
     saveCart(newItems);
@@ -752,13 +754,13 @@ export function HomeSection({ onShop }: any) {
 
 export function ProductsPage({ onBack, onCheckout }: any) {
   const { add } = useCart();
-  const [loadingProducts, setLoadingProducts] = useState({});
+  const [loadingProducts, setLoadingProducts] = useState<any>({});
 
   const handleAddToCart = async (product: Product) => {
-    setLoadingProducts((prev) => ({ ...prev, [product.id]: true }));
+    setLoadingProducts((prev: any) => ({ ...prev, [product.id]: true }));
     await new Promise((resolve) => setTimeout(resolve, 500)); // Simulate API call
     add(product);
-    setLoadingProducts((prev) => ({ ...prev, [product.id]: false }));
+    setLoadingProducts((prev: any) => ({ ...prev, [product.id]: false }));
   };
 
   return (
@@ -1056,7 +1058,7 @@ export function CheckoutPage({ onBack }: any) {
   );
 }
 
-export function AccountPage({ onNavigateToProfile }) {
+export function AccountPage({ onNavigateToProfile }: any) {
   const { user, signInGoogle, signInApple, signOut, loading } = useAuth();
   const [showAuthModal, setShowAuthModal] = useState(false);
 
