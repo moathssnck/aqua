@@ -1,16 +1,31 @@
-"use client"
+"use client";
 
-import { useState, useMemo } from "react"
-import { motion } from "framer-motion"
-import { Button } from "@/components/ui/button"
-import { Card, CardContent } from "@/components/ui/card"
-import { Badge } from "@/components/ui/badge"
-import { ShoppingCart, LogIn, LogOut, User, CreditCard, Mail } from "lucide-react"
-import { AuthModal } from "@/components/auth-modal"
-import { CheckoutFlow } from "@/components/checkout-flow"
-import { OrderConfirmation } from "@/components/order-confirmation"
-import { useAuth } from "@/lib/auth"
-import { useOrders } from "@/lib/orders"
+import {
+  useState,
+  useMemo,
+  JSXElementConstructor,
+  Key,
+  PromiseLikeOfReactNode,
+  ReactElement,
+  ReactNode,
+} from "react";
+import { motion } from "framer-motion";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import {
+  ShoppingCart,
+  LogIn,
+  LogOut,
+  User,
+  CreditCard,
+  Mail,
+} from "lucide-react";
+import { AuthModal } from "@/components/auth-modal";
+import { CheckoutFlow } from "@/components/checkout-flow";
+import { OrderConfirmation } from "@/components/order-confirmation";
+import { useAuth } from "@/lib/auth";
+import { useOrders } from "@/lib/orders";
 import {
   Droplet,
   Truck,
@@ -27,70 +42,81 @@ import {
   Sparkles,
   Heart,
   Zap,
-} from "lucide-react"
+} from "lucide-react";
 
 // Mock data
 const PRODUCTS = [
-  { id: 1, name: "مياه أكوا 500مل", price: "0.5", image: "/placeholder.svg?height=120&width=120" },
-  { id: 2, name: "مياه أكوا 1.5لتر", price: "1.2", image: "/placeholder.svg?height=120&width=120" },
-  { id: 3, name: "مياه أكوا 5لتر", price: "3.5", image: "/placeholder.svg?height=120&width=120" },
-  { id: 4, name: "مياه أكوا 19لتر", price: "8.0", image: "/placeholder.svg?height=120&width=120" },
-]
+  { id: 1, name: "مياه أكوا 500مل", price: "0.5", image: "/1.png" },
+  { id: 2, name: "مياه أكوا 1.5لتر", price: "1.2", image: "/1.png" },
+  { id: 3, name: "مياه أكوا 5لتر", price: "3.5", image: "/2.png" },
+  { id: 4, name: "مياه أكوا 19لتر", price: "8.0", image: "/2.png" },
+];
 
 function useCart() {
   const [items, setItems] = useState(() => {
     if (typeof window !== "undefined") {
-      const saved = localStorage.getItem("aqua_cart")
-      return saved ? JSON.parse(saved) : []
+      const saved = localStorage.getItem("aqua_cart");
+      return saved ? JSON.parse(saved) : [];
     }
-    return []
-  })
+    return [];
+  });
 
-  const saveCart = (newItems) => {
-    setItems(newItems)
+  const saveCart = (newItems: any[]) => {
+    setItems(newItems);
     if (typeof window !== "undefined") {
-      localStorage.setItem("aqua_cart", JSON.stringify(newItems))
+      localStorage.setItem("aqua_cart", JSON.stringify(newItems));
     }
-  }
+  };
 
-  const add = (product) => {
-    const newItems = [...items]
-    const existing = newItems.find((item) => item.id === product.id)
+  const add = (product: { id: any }) => {
+    const newItems = [...items];
+    const existing = newItems.find((item) => item.id === product.id);
     if (existing) {
-      existing.qty += 1
+      existing.qty += 1;
     } else {
-      newItems.push({ ...product, qty: 1 })
+      newItems.push({ ...product, qty: 1 });
     }
-    saveCart(newItems)
-  }
+    saveCart(newItems);
+  };
 
   const remove = (id) => {
-    const newItems = items.filter((item) => item.id !== id)
-    saveCart(newItems)
-  }
+    const newItems = items.filter((item) => item.id !== id);
+    saveCart(newItems);
+  };
 
-  const changeQty = (id, qty) => {
-    if (qty <= 0) return remove(id)
-    const newItems = items.map((item) => (item.id === id ? { ...item, qty } : item))
-    saveCart(newItems)
-  }
+  const changeQty = (id: any, qty: number) => {
+    if (qty <= 0) return remove(id);
+    const newItems = items.map((item) =>
+      item.id === id ? { ...item, qty } : item
+    );
+    saveCart(newItems);
+  };
 
-  const total = items.reduce((sum, item) => sum + Number.parseFloat(item.price) * item.qty, 0).toFixed(1)
-  const itemCount = items.reduce((sum, item) => sum + item.qty, 0)
+  const total = items
+    .reduce(
+      (sum: number, item: { price: string; qty: number }) =>
+        sum + Number.parseFloat(item.price) * item.qty,
+      0
+    )
+    .toFixed(1);
+  const itemCount = items.reduce(
+    (sum: any, item: { qty: any }) => sum + item.qty,
+    0
+  );
 
-  return { items, add, remove, changeQty, total, itemCount }
+  return { items, add, remove, changeQty, total, itemCount };
 }
 
-export function HomeSection({ onShop }) {
-  const { itemCount } = useCart()
-  const [isLoading, setIsLoading] = useState(false)
+export function HomeSection({ onShop }: any) {
+  const { itemCount } = useCart();
+  const [isLoading, setIsLoading] = useState(false);
 
   const handleShopClick = async () => {
-    setIsLoading(true)
-    await new Promise((resolve) => setTimeout(resolve, 300)) // Smooth transition
-    onShop()
-    setIsLoading(false)
-  }
+    setIsLoading(true);
+    await new Promise((resolve) => setTimeout(resolve, 300)); // Smooth transition
+    onShop();
+    setIsLoading(false);
+  };
 
   return (
     <div className="pb-20">
@@ -140,14 +166,28 @@ export function HomeSection({ onShop }) {
             </h1>
             <p className="text-lg mb-2 text-blue-100">نقاء وجودة لا مثيل لها</p>
             <div className="flex items-center justify-center gap-2 mb-8">
-              <motion.div initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.3 }}>
-                <Badge variant="secondary" className="bg-blue-900/80 text-white border-blue-700/50 backdrop-blur-sm">
+              <motion.div
+                initial={{ opacity: 0, x: -20 }}
+                animate={{ opacity: 1, x: 0 }}
+                transition={{ delay: 0.3 }}
+              >
+                <Badge
+                  variant="secondary"
+                  className="bg-blue-900/80 text-white border-blue-700/50 backdrop-blur-sm"
+                >
                   <Sparkles className="w-3 h-3 ml-1" />
                   توصيل مجاني
                 </Badge>
               </motion.div>
-              <motion.div initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.4 }}>
-                <Badge variant="secondary" className="bg-blue-900/80 text-white border-blue-700/50 backdrop-blur-sm">
+              <motion.div
+                initial={{ opacity: 0, x: 20 }}
+                animate={{ opacity: 1, x: 0 }}
+                transition={{ delay: 0.4 }}
+              >
+                <Badge
+                  variant="secondary"
+                  className="bg-blue-900/80 text-white border-blue-700/50 backdrop-blur-sm"
+                >
                   <Zap className="w-3 h-3 ml-1" />
                   خدمة 24/7
                 </Badge>
@@ -163,7 +203,11 @@ export function HomeSection({ onShop }) {
                 {isLoading ? (
                   <motion.div
                     animate={{ rotate: 360 }}
-                    transition={{ duration: 1, repeat: Number.POSITIVE_INFINITY, ease: "linear" }}
+                    transition={{
+                      duration: 1,
+                      repeat: Number.POSITIVE_INFINITY,
+                      ease: "linear",
+                    }}
                     className="w-5 h-5 border-2 border-blue-700 border-t-transparent rounded-full"
                   />
                 ) : (
@@ -177,7 +221,11 @@ export function HomeSection({ onShop }) {
 
       {/* Stats Section */}
       <section className="px-6 -mt-12 relative z-10 mb-12">
-        <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 }}>
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.2 }}
+        >
           <Card className="rounded-2xl shadow-2xl border-0 bg-white/95 backdrop-blur-sm overflow-hidden">
             <div className="absolute inset-0 bg-gradient-to-r from-blue-50/50 to-purple-50/50"></div>
             <CardContent className="p-8 relative">
@@ -192,7 +240,10 @@ export function HomeSection({ onShop }) {
                   <motion.h3
                     className="text-3xl font-bold text-blue-600 mb-1 group-hover:text-blue-700 transition-colors"
                     animate={{ scale: [1, 1.1, 1] }}
-                    transition={{ duration: 2, repeat: Number.POSITIVE_INFINITY }}
+                    transition={{
+                      duration: 2,
+                      repeat: Number.POSITIVE_INFINITY,
+                    }}
                   >
                     {itemCount}
                   </motion.h3>
@@ -208,7 +259,9 @@ export function HomeSection({ onShop }) {
                   <h3 className="text-3xl font-bold text-green-600 mb-1 group-hover:text-green-700 transition-colors">
                     24/7
                   </h3>
-                  <p className="text-sm text-gray-600 font-medium">خدمة التوصيل</p>
+                  <p className="text-sm text-gray-600 font-medium">
+                    خدمة التوصيل
+                  </p>
                 </motion.div>
                 <motion.div
                   initial={{ opacity: 0, scale: 0.8 }}
@@ -220,7 +273,9 @@ export function HomeSection({ onShop }) {
                   <h3 className="text-3xl font-bold text-purple-600 mb-1 group-hover:text-purple-700 transition-colors">
                     +50
                   </h3>
-                  <p className="text-sm text-gray-600 font-medium">أنواع المياه</p>
+                  <p className="text-sm text-gray-600 font-medium">
+                    أنواع المياه
+                  </p>
                 </motion.div>
               </div>
             </CardContent>
@@ -236,8 +291,12 @@ export function HomeSection({ onShop }) {
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.1 }}
         >
-          <h2 className="text-3xl font-bold text-gray-900 mb-3 text-balance">خدماتنا المميزة</h2>
-          <p className="text-gray-600 max-w-md mx-auto text-pretty">نقدم أفضل الخدمات لضمان راحتكم ورضاكم التام</p>
+          <h2 className="text-3xl font-bold text-gray-900 mb-3 text-balance">
+            خدماتنا المميزة
+          </h2>
+          <p className="text-gray-600 max-w-md mx-auto text-pretty">
+            نقدم أفضل الخدمات لضمان راحتكم ورضاكم التام
+          </p>
         </motion.div>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
           <motion.div
@@ -259,7 +318,9 @@ export function HomeSection({ onShop }) {
                 <h3 className="font-bold text-lg mb-2 text-gray-900 group-hover:text-red-700 transition-colors">
                   توصيل سريع
                 </h3>
-                <p className="text-sm text-gray-600 leading-relaxed">توصيل خلال ساعتين داخل المدن الرئيسية</p>
+                <p className="text-sm text-gray-600 leading-relaxed">
+                  توصيل خلال ساعتين داخل المدن الرئيسية
+                </p>
               </CardContent>
             </Card>
           </motion.div>
@@ -283,7 +344,9 @@ export function HomeSection({ onShop }) {
                 <h3 className="font-bold text-lg mb-2 text-gray-900 group-hover:text-blue-700 transition-colors">
                   جودة مضمونة
                 </h3>
-                <p className="text-sm text-gray-600 leading-relaxed">مياه طبيعية 100% مع شهادات الجودة العالمية</p>
+                <p className="text-sm text-gray-600 leading-relaxed">
+                  مياه طبيعية 100% مع شهادات الجودة العالمية
+                </p>
               </CardContent>
             </Card>
           </motion.div>
@@ -307,7 +370,9 @@ export function HomeSection({ onShop }) {
                 <h3 className="font-bold text-lg mb-2 text-gray-900 group-hover:text-green-700 transition-colors">
                   أسعار تنافسية
                 </h3>
-                <p className="text-sm text-gray-600 leading-relaxed">أفضل الأسعار في السوق مع ضمان الجودة</p>
+                <p className="text-sm text-gray-600 leading-relaxed">
+                  أفضل الأسعار في السوق مع ضمان الجودة
+                </p>
               </CardContent>
             </Card>
           </motion.div>
@@ -316,9 +381,17 @@ export function HomeSection({ onShop }) {
 
       {/* Special Offers */}
       <section className="px-6 py-12">
-        <motion.div className="text-center mb-10" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}>
-          <h2 className="text-3xl font-bold text-gray-900 mb-3 text-balance">عروض خاصة</h2>
-          <p className="text-gray-600 text-pretty">استفد من عروضنا المحدودة الآن</p>
+        <motion.div
+          className="text-center mb-10"
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+        >
+          <h2 className="text-3xl font-bold text-gray-900 mb-3 text-balance">
+            عروض خاصة
+          </h2>
+          <p className="text-gray-600 text-pretty">
+            استفد من عروضنا المحدودة الآن
+          </p>
         </motion.div>
         <div className="space-y-6 max-w-md mx-auto">
           <motion.div
@@ -331,24 +404,35 @@ export function HomeSection({ onShop }) {
               <motion.div
                 className="absolute inset-0 bg-gradient-to-r from-transparent via-white/20 to-transparent"
                 animate={{ x: [-100, 400] }}
-                transition={{ duration: 3, repeat: Number.POSITIVE_INFINITY, ease: "linear" }}
+                transition={{
+                  duration: 3,
+                  repeat: Number.POSITIVE_INFINITY,
+                  ease: "linear",
+                }}
               />
               <CardContent className="p-6 relative">
                 <div className="flex items-center gap-3 mb-2">
                   <motion.div
                     className="text-2xl"
                     animate={{ rotate: [0, 10, -10, 0] }}
-                    transition={{ duration: 2, repeat: Number.POSITIVE_INFINITY }}
+                    transition={{
+                      duration: 2,
+                      repeat: Number.POSITIVE_INFINITY,
+                    }}
                   >
                     🎉
                   </motion.div>
-                  <h3 className="font-bold text-lg">خصم 20% على الطلبية الأولى</h3>
+                  <h3 className="font-bold text-lg">
+                    خصم 20% على الطلبية الأولى
+                  </h3>
                 </div>
                 <p className="text-orange-100 mb-3">للعملاء الجدد فقط</p>
                 <div className="bg-white/20 rounded-lg p-3 backdrop-blur-sm border border-white/30">
                   <p className="text-sm">
                     استخدم كود:{" "}
-                    <span className="font-mono font-bold text-lg bg-white/20 px-2 py-1 rounded">WELCOME20</span>
+                    <span className="font-mono font-bold text-lg bg-white/20 px-2 py-1 rounded">
+                      WELCOME20
+                    </span>
                   </p>
                 </div>
               </CardContent>
@@ -365,20 +449,30 @@ export function HomeSection({ onShop }) {
               <motion.div
                 className="absolute inset-0 bg-gradient-to-r from-transparent via-white/20 to-transparent"
                 animate={{ x: [-100, 400] }}
-                transition={{ duration: 3, repeat: Number.POSITIVE_INFINITY, ease: "linear", delay: 1.5 }}
+                transition={{
+                  duration: 3,
+                  repeat: Number.POSITIVE_INFINITY,
+                  ease: "linear",
+                  delay: 1.5,
+                }}
               />
               <CardContent className="p-6 relative">
                 <div className="flex items-center gap-3 mb-2">
                   <motion.div
                     className="text-2xl"
                     animate={{ y: [0, -5, 0] }}
-                    transition={{ duration: 2, repeat: Number.POSITIVE_INFINITY }}
+                    transition={{
+                      duration: 2,
+                      repeat: Number.POSITIVE_INFINITY,
+                    }}
                   >
                     📦
                   </motion.div>
                   <h3 className="font-bold text-lg">توصيل مجاني</h3>
                 </div>
-                <p className="text-green-100 mb-3">للطلبات فوق 50 دينار أردني</p>
+                <p className="text-green-100 mb-3">
+                  للطلبات فوق 50 دينار أردني
+                </p>
                 <div className="bg-white/20 rounded-lg p-3 backdrop-blur-sm border border-white/30">
                   <p className="text-sm">داخل عمان والزرقاء وإربد</p>
                 </div>
@@ -391,7 +485,9 @@ export function HomeSection({ onShop }) {
       {/* Product Categories */}
       <section className="px-6 py-12">
         <div className="text-center mb-10">
-          <h2 className="text-3xl font-bold text-gray-900 mb-3">فئات المنتجات</h2>
+          <h2 className="text-3xl font-bold text-gray-900 mb-3">
+            فئات المنتجات
+          </h2>
           <p className="text-gray-600">اختر الفئة المناسبة لاحتياجاتك</p>
         </div>
         <div className="grid grid-cols-2 gap-6 max-w-md mx-auto">
@@ -406,7 +502,9 @@ export function HomeSection({ onShop }) {
                   <Home className="w-6 h-6" />
                 </div>
                 <h3 className="font-bold text-lg">للمنازل</h3>
-                <p className="text-blue-100 text-sm mt-2">حلول مياه للاستخدام المنزلي</p>
+                <p className="text-blue-100 text-sm mt-2">
+                  حلول مياه للاستخدام المنزلي
+                </p>
               </CardContent>
             </Card>
           </motion.div>
@@ -422,7 +520,9 @@ export function HomeSection({ onShop }) {
                   <Building className="w-6 h-6" />
                 </div>
                 <h3 className="font-bold text-lg">للشركات</h3>
-                <p className="text-green-100 text-sm mt-2">حلول مياه للمكاتب والشركات</p>
+                <p className="text-green-100 text-sm mt-2">
+                  حلول مياه للمكاتب والشركات
+                </p>
               </CardContent>
             </Card>
           </motion.div>
@@ -432,7 +532,9 @@ export function HomeSection({ onShop }) {
       {/* Featured Products */}
       <section className="px-6 py-12">
         <div className="text-center mb-10">
-          <h2 className="text-3xl font-bold text-gray-900 mb-3">المنتجات المميزة</h2>
+          <h2 className="text-3xl font-bold text-gray-900 mb-3">
+            المنتجات المميزة
+          </h2>
           <p className="text-gray-600">أفضل منتجاتنا الأكثر طلباً</p>
         </div>
         <div className="grid grid-cols-2 gap-6 max-w-md mx-auto">
@@ -455,17 +557,26 @@ export function HomeSection({ onShop }) {
                   </div>
                 </div>
                 <CardContent className="p-4 text-center">
-                  <h3 className="font-bold text-gray-900 mb-2">{product.name}</h3>
+                  <h3 className="font-bold text-gray-900 mb-2">
+                    {product.name}
+                  </h3>
                   <div className="flex items-center justify-center gap-1 mb-3">
                     {[...Array(5)].map((_, i) => (
-                      <Star key={i} className="w-3 h-3 fill-yellow-400 text-yellow-400" />
+                      <Star
+                        key={i}
+                        className="w-3 h-3 fill-yellow-400 text-yellow-400"
+                      />
                     ))}
                     <span className="text-xs text-gray-500 mr-1">(4.9)</span>
                   </div>
-                  <p className="text-blue-600 font-bold text-lg mb-3">{product.price} JOD</p>
+                  <p className="text-blue-600 font-bold text-lg mb-3">
+                    {product.price} JOD
+                  </p>
                   <Button
                     className="w-full bg-blue-600 hover:bg-blue-700 text-white rounded-xl"
-                    onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+                    onClick={() =>
+                      window.scrollTo({ top: 0, behavior: "smooth" })
+                    }
                   >
                     تصفّح كل المنتجات
                   </Button>
@@ -510,8 +621,9 @@ export function HomeSection({ onShop }) {
               عن شركة أكوا الطبيعية
             </h2>
             <p className="text-blue-100 text-lg max-w-2xl mx-auto leading-relaxed text-pretty">
-              تأسست شركة أكوا الطبيعية في عام 2015 وأصبحت من الشركات الرائدة في مجال توزيع المياه الطبيعية في الأردن،
-              نلتزم بتقديم أعلى معايير الجودة والخدمة لعملائنا الكرام.
+              تأسست شركة أكوا الطبيعية في عام 2015 وأصبحت من الشركات الرائدة في
+              مجال توزيع المياه الطبيعية في الأردن، نلتزم بتقديم أعلى معايير
+              الجودة والخدمة لعملائنا الكرام.
             </p>
           </motion.div>
 
@@ -584,26 +696,34 @@ export function HomeSection({ onShop }) {
             transition={{ delay: 0.6 }}
           >
             <div className="text-center md:text-right">
-              <h4 className="font-bold text-lg mb-4 text-blue-200">تواصل معنا</h4>
+              <h4 className="font-bold text-lg mb-4 text-blue-200">
+                تواصل معنا
+              </h4>
               <div className="space-y-3">
                 <motion.div
                   className="flex items-center justify-center md:justify-start gap-3 group cursor-pointer"
                   whileHover={{ x: 5 }}
                 >
                   <Phone className="w-5 h-5 text-blue-400 group-hover:text-blue-300 transition-colors" />
-                  <span className="text-blue-100 group-hover:text-white transition-colors">+962 6 123 4567</span>
+                  <span className="text-blue-100 group-hover:text-white transition-colors">
+                    +962 6 123 4567
+                  </span>
                 </motion.div>
                 <motion.div
                   className="flex items-center justify-center md:justify-start gap-3 group cursor-pointer"
                   whileHover={{ x: 5 }}
                 >
                   <Mail className="w-5 h-5 text-blue-400 group-hover:text-blue-300 transition-colors" />
-                  <span className="text-blue-100 group-hover:text-white transition-colors">info@aqua-natural.jo</span>
+                  <span className="text-blue-100 group-hover:text-white transition-colors">
+                    info@aqua-natural.jo
+                  </span>
                 </motion.div>
               </div>
             </div>
             <div className="text-center md:text-left">
-              <h4 className="font-bold text-lg mb-4 text-blue-200">ساعات العمل</h4>
+              <h4 className="font-bold text-lg mb-4 text-blue-200">
+                ساعات العمل
+              </h4>
               <div className="space-y-2 text-blue-100">
                 <p>الأحد - الخميس: 8:00 ص - 8:00 م</p>
                 <p>الجمعة - السبت: 9:00 ص - 6:00 م</p>
@@ -620,19 +740,24 @@ export function HomeSection({ onShop }) {
         </div>
       </section>
     </div>
-  )
+  );
 }
 
-export function ProductsPage({ onBack, onCheckout }) {
-  const { add } = useCart()
-  const [loadingProducts, setLoadingProducts] = useState({})
+export function ProductsPage({ onBack, onCheckout }: any) {
+  const { add } = useCart();
+  const [loadingProducts, setLoadingProducts] = useState({});
 
-  const handleAddToCart = async (product) => {
-    setLoadingProducts((prev) => ({ ...prev, [product.id]: true }))
-    await new Promise((resolve) => setTimeout(resolve, 500)) // Simulate API call
-    add(product)
-    setLoadingProducts((prev) => ({ ...prev, [product.id]: false }))
-  }
+  const handleAddToCart = async (product: {
+    id: any;
+    name?: string;
+    price?: string;
+    image?: string;
+  }) => {
+    setLoadingProducts((prev) => ({ ...prev, [product.id]: true }));
+    await new Promise((resolve) => setTimeout(resolve, 500)); // Simulate API call
+    add(product);
+    setLoadingProducts((prev) => ({ ...prev, [product.id]: false }));
+  };
 
   return (
     <div className="px-6 py-6 pb-24">
@@ -642,13 +767,21 @@ export function ProductsPage({ onBack, onCheckout }) {
         animate={{ opacity: 1, x: 0 }}
       >
         <motion.div whileHover={{ scale: 1.1 }} whileTap={{ scale: 0.9 }}>
-          <Button variant="ghost" className="p-2 hover:bg-gray-100 rounded-full" onClick={onBack}>
+          <Button
+            variant="ghost"
+            className="p-2 hover:bg-gray-100 rounded-full"
+            onClick={onBack}
+          >
             <ChevronLeft className="w-5 h-5" />
           </Button>
         </motion.div>
         <div>
-          <h2 className="text-2xl font-bold text-gray-900 text-balance">كل المنتجات</h2>
-          <p className="text-gray-600 text-sm text-pretty">اختر من مجموعة واسعة من المياه الطبيعية</p>
+          <h2 className="text-2xl font-bold text-gray-900 text-balance">
+            كل المنتجات
+          </h2>
+          <p className="text-gray-600 text-sm text-pretty">
+            اختر من مجموعة واسعة من المياه الطبيعية
+          </p>
         </div>
       </motion.div>
 
@@ -672,8 +805,14 @@ export function ProductsPage({ onBack, onCheckout }) {
                   transition={{ duration: 0.3 }}
                 />
                 <div className="absolute top-2 right-2">
-                  <motion.div initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ delay: index * 0.1 + 0.2 }}>
-                    <Badge className="bg-green-600 text-white shadow-lg">متوفر</Badge>
+                  <motion.div
+                    initial={{ scale: 0 }}
+                    animate={{ scale: 1 }}
+                    transition={{ delay: index * 0.1 + 0.2 }}
+                  >
+                    <Badge className="bg-green-600 text-white shadow-lg">
+                      متوفر
+                    </Badge>
                   </motion.div>
                 </div>
                 <motion.div
@@ -702,20 +841,31 @@ export function ProductsPage({ onBack, onCheckout }) {
                 <motion.p
                   className="text-blue-600 font-bold text-lg mb-3"
                   animate={{ scale: [1, 1.05, 1] }}
-                  transition={{ duration: 2, repeat: Number.POSITIVE_INFINITY, delay: index * 0.2 }}
+                  transition={{
+                    duration: 2,
+                    repeat: Number.POSITIVE_INFINITY,
+                    delay: index * 0.2,
+                  }}
                 >
                   {product.price} JOD
                 </motion.p>
-                <motion.div whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }}>
+                <motion.div
+                  whileHover={{ scale: 1.02 }}
+                  whileTap={{ scale: 0.98 }}
+                >
                   <Button
                     className="w-full bg-blue-600 hover:bg-blue-700 text-white rounded-xl transition-all duration-300"
                     onClick={() => handleAddToCart(product)}
-                    disabled={loadingProducts[product.id]}
+                    disabled={loadingProducts[product.id] as any}
                   >
                     {loadingProducts[product.id] ? (
                       <motion.div
                         animate={{ rotate: 360 }}
-                        transition={{ duration: 1, repeat: Number.POSITIVE_INFINITY, ease: "linear" }}
+                        transition={{
+                          duration: 1,
+                          repeat: Number.POSITIVE_INFINITY,
+                          ease: "linear",
+                        }}
                         className="w-4 h-4 border-2 border-white border-t-transparent rounded-full"
                       />
                     ) : (
@@ -745,33 +895,41 @@ export function ProductsPage({ onBack, onCheckout }) {
         </Button>
       </motion.div>
     </div>
-  )
+  );
 }
 
-export function CheckoutPage({ onBack }) {
-  const { items, remove, changeQty, total } = useCart()
-  const { addOrder } = useOrders()
-  const [showCheckoutFlow, setShowCheckoutFlow] = useState(false)
-  const [orderData, setOrderData] = useState(null)
-  const productsById = useMemo(() => Object.fromEntries(PRODUCTS.map((p) => [p.id, p])), [])
+export function CheckoutPage({ onBack }: any) {
+  const { items, remove, changeQty, total } = useCart();
+  const { addOrder } = useOrders();
+  const [showCheckoutFlow, setShowCheckoutFlow] = useState(false);
+  const [orderData, setOrderData] = useState(null);
+  const productsById = useMemo(
+    () => Object.fromEntries(PRODUCTS.map((p) => [p.id, p])),
+    []
+  );
 
-  const handleOrderComplete = (data) => {
-    addOrder(data)
-    setOrderData(data)
+  const handleOrderComplete = (data: any) => {
+    addOrder(data);
+    setOrderData(data);
     // Clear cart after successful order
     if (typeof window !== "undefined") {
-      localStorage.removeItem("aqua_cart")
+      localStorage.removeItem("aqua_cart");
     }
-  }
+  };
 
   const handleBackToHome = () => {
-    setOrderData(null)
-    setShowCheckoutFlow(false)
-    onBack()
-  }
+    setOrderData(null);
+    setShowCheckoutFlow(false);
+    onBack();
+  };
 
   if (orderData) {
-    return <OrderConfirmation orderData={orderData} onBackToHome={handleBackToHome} />
+    return (
+      <OrderConfirmation
+        orderData={orderData}
+        onBackToHome={handleBackToHome}
+      />
+    );
   }
 
   if (showCheckoutFlow) {
@@ -782,13 +940,17 @@ export function CheckoutPage({ onBack }) {
         onBack={() => setShowCheckoutFlow(false)}
         onOrderComplete={handleOrderComplete}
       />
-    )
+    );
   }
 
   return (
     <div className="px-6 py-6 pb-24">
       <div className="flex items-center gap-3 mb-8">
-        <Button variant="ghost" className="p-2 hover:bg-gray-100 rounded-full" onClick={onBack}>
+        <Button
+          variant="ghost"
+          className="p-2 hover:bg-gray-100 rounded-full"
+          onClick={onBack}
+        >
           <ChevronLeft className="w-5 h-5" />
         </Button>
         <div>
@@ -811,48 +973,75 @@ export function CheckoutPage({ onBack }) {
       ) : (
         <>
           <div className="space-y-4 mb-8">
-            {items.map((item) => {
-              const product = productsById[item.id]
-              return (
-                <Card key={item.id} className="rounded-2xl shadow-lg border-0 overflow-hidden">
-                  <CardContent className="p-4">
-                    <div className="flex items-center gap-4">
-                      <img
-                        src={product.image || "/placeholder.svg"}
-                        alt={product.name}
-                        className="w-16 h-16 rounded-xl object-cover"
-                      />
-                      <div className="flex-1">
-                        <h4 className="font-bold text-gray-900 mb-1">{product.name}</h4>
-                        <p className="text-blue-600 font-bold">{product.price} JOD</p>
-                      </div>
-                      <div className="flex items-center gap-2">
+            {items.map(
+              (item: {
+                id: Key | null | undefined;
+                qty:
+                  | string
+                  | number
+                  | boolean
+                  | ReactElement<any, string | JSXElementConstructor<any>>
+                  | Iterable<ReactNode>
+                  | PromiseLikeOfReactNode
+                  | null
+                  | undefined;
+              }) => {
+                const product = productsById[item.id];
+                return (
+                  <Card
+                    key={item.id}
+                    className="rounded-2xl shadow-lg border-0 overflow-hidden"
+                  >
+                    <CardContent className="p-4">
+                      <div className="flex items-center gap-4">
+                        <img
+                          src={product.image || "/placeholder.svg"}
+                          alt={product.name}
+                          className="w-16 h-16 rounded-xl object-cover"
+                        />
+                        <div className="flex-1">
+                          <h4 className="font-bold text-gray-900 mb-1">
+                            {product.name}
+                          </h4>
+                          <p className="text-blue-600 font-bold">
+                            {product.price} JOD
+                          </p>
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            className="w-8 h-8 p-0 rounded-full bg-transparent"
+                            onClick={() => changeQty(item.id, item.qty - 1)}
+                          >
+                            -
+                          </Button>
+                          <span className="w-8 text-center font-medium">
+                            {item.qty}
+                          </span>
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            className="w-8 h-8 p-0 rounded-full bg-transparent"
+                            onClick={() => changeQty(item.id, item.qty + 1)}
+                          >
+                            +
+                          </Button>
+                        </div>
                         <Button
+                          variant="destructive"
                           size="sm"
-                          variant="outline"
-                          className="w-8 h-8 p-0 rounded-full bg-transparent"
-                          onClick={() => changeQty(item.id, item.qty - 1)}
+                          className="rounded-full"
+                          onClick={() => remove(item.id)}
                         >
-                          -
-                        </Button>
-                        <span className="w-8 text-center font-medium">{item.qty}</span>
-                        <Button
-                          size="sm"
-                          variant="outline"
-                          className="w-8 h-8 p-0 rounded-full bg-transparent"
-                          onClick={() => changeQty(item.id, item.qty + 1)}
-                        >
-                          +
+                          حذف
                         </Button>
                       </div>
-                      <Button variant="destructive" size="sm" className="rounded-full" onClick={() => remove(item.id)}>
-                        حذف
-                      </Button>
-                    </div>
-                  </CardContent>
-                </Card>
-              )
-            })}
+                    </CardContent>
+                  </Card>
+                );
+              }
+            )}
           </div>
 
           <Card className="rounded-2xl shadow-lg border-0">
@@ -875,12 +1064,12 @@ export function CheckoutPage({ onBack }) {
         </>
       )}
     </div>
-  )
+  );
 }
 
 export function AccountPage({ onNavigateToProfile }) {
-  const { user, signInGoogle, signInApple, signOut, loading } = useAuth()
-  const [showAuthModal, setShowAuthModal] = useState(false)
+  const { user, signInGoogle, signInApple, signOut, loading } = useAuth();
+  const [showAuthModal, setShowAuthModal] = useState(false);
 
   return (
     <div className="px-6 py-6 pb-24">
@@ -897,7 +1086,8 @@ export function AccountPage({ onNavigateToProfile }) {
             </div>
             <h3 className="font-bold text-gray-900 mb-2">مرحباً بك</h3>
             <p className="text-gray-600 mb-6 leading-relaxed">
-              سجّل دخولك للاستفادة من تتبع الطلبات والعناوين المحفوظة والعروض الخاصة
+              سجّل دخولك للاستفادة من تتبع الطلبات والعناوين المحفوظة والعروض
+              الخاصة
             </p>
 
             <div className="space-y-4">
@@ -912,7 +1102,10 @@ export function AccountPage({ onNavigateToProfile }) {
                     fill="currentColor"
                     d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"
                   />
-                  <path fill="currentColor" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.22.81-.62z" />
+                  <path
+                    fill="currentColor"
+                    d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.22.81-.62z"
+                  />
                   <path
                     fill="currentColor"
                     d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"
@@ -931,7 +1124,11 @@ export function AccountPage({ onNavigateToProfile }) {
                 onClick={signInApple}
                 disabled={loading}
               >
-                <svg className="w-5 h-5 ml-2" viewBox="0 0 24 24" fill="currentColor">
+                <svg
+                  className="w-5 h-5 ml-2"
+                  viewBox="0 0 24 24"
+                  fill="currentColor"
+                >
                   <path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.81.87.78 0 2.26-1.07 3.81-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M13 3.5c.73-.83 1.94-1.46 2.94-1.5.13 1.17-.34 2.35-1.04 3.19-.69.85-1.83 1.51-2.95 1.42-.15-1.15.41-2.35 1.05-3.11z" />
                 </svg>
                 تسجيل الدخول عبر Apple
@@ -942,7 +1139,9 @@ export function AccountPage({ onNavigateToProfile }) {
                   <span className="w-full border-t" />
                 </div>
                 <div className="relative flex justify-center text-xs uppercase">
-                  <span className="bg-white px-2 text-muted-foreground">أو</span>
+                  <span className="bg-white px-2 text-muted-foreground">
+                    أو
+                  </span>
                 </div>
               </div>
 
@@ -969,10 +1168,16 @@ export function AccountPage({ onNavigateToProfile }) {
                   className="w-20 h-20 rounded-full mx-auto mb-4 border-4 border-blue-100"
                 />
               )}
-              <h3 className="font-bold text-xl text-gray-900 mb-1">{user.name || user.email}</h3>
+              <h3 className="font-bold text-xl text-gray-900 mb-1">
+                {user.name || user.email}
+              </h3>
               <p className="text-gray-600 mb-2">{user.email}</p>
               <Badge variant="secondary" className="mb-4">
-                {user.provider === "google" ? "Google" : user.provider === "apple" ? "Apple" : "البريد الإلكتروني"}
+                {user.provider === "google"
+                  ? "Google"
+                  : user.provider === "apple"
+                  ? "Apple"
+                  : "البريد الإلكتروني"}
               </Badge>
               <div>
                 <Button
@@ -1021,5 +1226,5 @@ export function AccountPage({ onNavigateToProfile }) {
       {/* Auth Modal */}
       <AuthModal open={showAuthModal} onOpenChange={setShowAuthModal} />
     </div>
-  )
+  );
 }
